@@ -1,12 +1,27 @@
 import * as React from "react";
-import IconButton from "@mui/material/IconButton";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
-
-const options = ["None", "Atria", "Callisto", "Dione"];
+import {
+  Button,
+  Divider,
+  ListItemIcon,
+  ListItemText,
+  MenuList,
+} from "@mui/material";
+import {
+  GitHub,
+  LibraryBooks,
+  QuestionMarkOutlined,
+} from "@mui/icons-material";
+import { ColorModeContext } from "./MainLayout";
+import { Box, useTheme } from "@mui/system";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
 
 export default function MoreMenu() {
+  const theme = useTheme();
+  const colorMode = React.useContext(ColorModeContext);
   const [anchorEl, setAnchorEl] = React.useState(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: any) => {
@@ -17,17 +32,21 @@ export default function MoreMenu() {
   };
 
   return (
-    <div>
-      <IconButton
+    <Box sx={{ ml: 2 }}>
+      <Button
+        variant="outlined"
+        size="small"
         aria-label="more"
         id="more-button"
         aria-controls={open ? "more-menu" : undefined}
         aria-expanded={open ? "true" : undefined}
         aria-haspopup="true"
         onClick={handleClick}
+        sx={{ px: 0.5, width: "36px", minWidth: 0 }}
+        color="inherit"
       >
         <MoreHorizIcon />
-      </IconButton>
+      </Button>
       <Menu
         id="more-menu"
         MenuListProps={{
@@ -42,12 +61,47 @@ export default function MoreMenu() {
           },
         }}
       >
-        {options.map((option) => (
-          <MenuItem key={option} onClick={handleClose}>
-            {option}
+        <MenuList>
+          <MenuItem>
+            <ListItemIcon>
+              <QuestionMarkOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>FAQ</ListItemText>
           </MenuItem>
-        ))}
+          <MenuItem>
+            <ListItemIcon>
+              <LibraryBooks fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Developers</ListItemText>
+          </MenuItem>
+          <Divider />
+          <MenuItem>
+            <ListItemIcon>
+              <QuestionMarkOutlined fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Discord</ListItemText>
+          </MenuItem>
+          <MenuItem>
+            <ListItemIcon>
+              <GitHub fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>Github</ListItemText>
+          </MenuItem>
+          <Divider />
+          <MenuItem onClick={colorMode.toggleColorMode}>
+            <ListItemIcon>
+              {theme.palette.mode === "dark" ? (
+                <Brightness7Icon />
+              ) : (
+                <Brightness4Icon />
+              )}
+            </ListItemIcon>
+            <ListItemText>
+              Switch to {theme.palette.mode === "dark" ? "light" : "dark"} mode
+            </ListItemText>
+          </MenuItem>
+        </MenuList>
       </Menu>
-    </div>
+    </Box>
   );
 }
