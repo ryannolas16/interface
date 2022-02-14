@@ -6,7 +6,6 @@ import { normalize, valueToBigNumber } from '@aave/math-utils';
 import { getNetworkConfig } from 'src/utils/marketsAndNetworksConfig';
 import { TxErrorView } from '../FlowCommons/Error';
 import { TxSuccessView } from '../FlowCommons/Success';
-import { useWalletBalances } from 'src/hooks/app-data-provider/useWalletBalances';
 import { ChangeNetworkWarning } from '../Warnings/ChangeNetworkWarning';
 import { TxModalTitle } from '../FlowCommons/TxModalTitle';
 import { TxState } from 'src/helpers/types';
@@ -16,6 +15,7 @@ import { Trans } from '@lingui/macro';
 import { CooldownWarning } from '../Warnings/CooldownWarning';
 import { useWeb3Context } from 'src/libs/hooks/useWeb3Context';
 import { useStakeData } from 'src/hooks/stake-data-provider/StakeDataProvider';
+import { stakeConfig } from 'src/ui-config/stakeConfig';
 
 export type StakeProps = {
   stakeAssetName: string;
@@ -25,13 +25,11 @@ export type StakeProps = {
 
 export enum ErrorType {
   NOT_ENOUGH_BALANCE,
-  CAP_REACHED,
 }
 
 type StakingType = 'aave' | 'bpt';
 
 export const StakeModalContent = ({ stakeAssetName, icon, handleClose }: StakeProps) => {
-  const { walletBalances } = useWalletBalances();
   const data = useStakeData();
   const stakeData = data.stakeGeneralResult?.stakeGeneralUIData[stakeAssetName as StakingType];
   const { chainId: connectedChainId } = useWeb3Context();
@@ -44,11 +42,11 @@ export const StakeModalContent = ({ stakeAssetName, icon, handleClose }: StakePr
   const [blockingError, setBlockingError] = useState<ErrorType | undefined>();
 
   const walletBalance = normalize(
-    // @ts-expect-error dont know why it throws type error here
-    data.stakeUserResult?.stakeUserUIData[stakeAssetName].underlyingTokenUserBalance || '0',
+    data.stakeUserResult?.stakeUserUIData[stakeAssetName as StakingType]
+      .underlyingTokenUserBalance || '0',
     18
   );
-  console.log('wallet balance: ', data);
+
   useEffect(() => {
     if (amount === '-1') {
       setAmountToSupply(walletBalance);
@@ -82,7 +80,7 @@ export const StakeModalContent = ({ stakeAssetName, icon, handleClose }: StakePr
   };
 
   // is Network mismatched
-  const stakingChain = 1;
+  const stakingChain = stakeConfig.chainId;
   const networkConfig = getNetworkConfig(stakingChain);
   const isWrongNetwork = connectedChainId !== stakingChain;
 
